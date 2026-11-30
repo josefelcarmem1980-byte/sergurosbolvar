@@ -1337,6 +1337,17 @@
       setTimeout(syncTransactionData, 400);
       setTimeout(syncTransactionData, 1200);
       window.addEventListener('storage', function(e){ if (!e.key || e.key === 'sb_last_payment') syncTransactionData(); });
+      // Si tras sincronizar sigue vacío, mostrar placeholder (no dejar en blanco)
+      setTimeout(function(){
+        var t = document.getElementById('summaryTotal');
+        if (t && (!t.textContent || t.textContent.trim() === '')) {
+          t.textContent = '$ 0,00';
+        }
+        var m = document.getElementById('modalAmount');
+        if (m && (!m.textContent || m.textContent.trim() === '')) {
+          m.textContent = '$ 0,00';
+        }
+      }, 1500);
 
       // Validar campos iniciales para activar o desactivar botón PAGAR
       validateContactFields();
