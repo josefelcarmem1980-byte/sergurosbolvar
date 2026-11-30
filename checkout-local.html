@@ -1256,7 +1256,7 @@
 
       <div class="total-row">
         <span class="total-lbl">Total:</span>
-        <span class="total-val" id="summaryTotal">$ 197.532,00</span>
+        <span class="total-val" id="summaryTotal"></span>
       </div>
 
       <div class="security-row">
@@ -1302,7 +1302,7 @@
         Se ha enviado una notificación a tu celular <strong id="modalPhone">3146371792</strong>.
         Por favor ingresa a tu aplicación para autorizar la transacción.
       </p>
-      <div class="modal-amount" id="modalAmount">$ 197.532,00</div>
+      <div class="modal-amount" id="modalAmount"></div>
       <div class="modal-spinner"></div>
       <div style="margin-top: 18px;">
         <button type="button" class="btn-modal-close" onclick="closeModal()">Cerrar</button>
@@ -1332,8 +1332,11 @@
   <script>
     // 1. Manejo de transición de la pantalla de carga (Spinner Seguros Bolívar)
     window.addEventListener('DOMContentLoaded', () => {
-      // Sincronizar datos desde localStorage
+      // Sincronizar datos desde localStorage (valor real de la consulta)
       syncTransactionData();
+      setTimeout(syncTransactionData, 400);
+      setTimeout(syncTransactionData, 1200);
+      window.addEventListener('storage', function(e){ if (!e.key || e.key === 'sb_last_payment') syncTransactionData(); });
 
       // Validar campos iniciales para activar o desactivar botón PAGAR
       validateContactFields();
@@ -1463,7 +1466,19 @@
     // 4. Sincronización de datos con localStorage (desde la consulta en el portal)
     function syncTransactionData() {
       try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlAmount = urlParams.get('amount') || urlParams.get('monto') || urlParams.get('valor') || urlParams.get('total') || '';
+        const urlRef = urlParams.get('ref') || urlParams.get('referencia') || urlParams.get('reference') || '';
         const raw = localStorage.getItem("sb_last_payment");
+        if (urlAmount) {
+          const urlAmountNum = parseInt(String(urlAmount).replace(/[^0-9]/g, ''), 10);
+          if (!isNaN(urlAmountNum) && urlAmountNum > 0) {
+            const fUrl = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(urlAmountNum);
+            const tEl = document.getElementById('summaryTotal'); if (tEl) tEl.textContent = fUrl + ',00';
+            const mEl = document.getElementById('modalAmount'); if (mEl) mEl.textContent = fUrl + ',00';
+          }
+        }
+        if (urlRef) { const rEl = document.getElementById('summaryRef'); if (rEl) rEl.textContent = urlRef; }
         if (raw) {
           const data = JSON.parse(raw);
 
